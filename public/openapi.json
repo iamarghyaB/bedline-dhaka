@@ -1,0 +1,817 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Bedline Dhaka hospital partner API",
+    "version": "1.0.0",
+    "description": "Hospital-authorized, unit-scoped aggregate updates. Synthetic examples. This contract does not accept patient records, identifiers, or attachments."
+  },
+  "servers": [
+    {
+      "url": "/api/v1/partner"
+    }
+  ],
+  "security": [
+    {
+      "partnerKey": []
+    }
+  ],
+  "paths": {
+    "/units": {
+      "get": {
+        "summary": "List assigned units",
+        "operationId": "listUnits",
+        "description": "Scope units. Returns only mappings authorized for this key.",
+        "security": [
+          {
+            "partnerKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation. The request ID identifies this HTTP attempt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "units": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "units",
+                    "requestId"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Status400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Status401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Status403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Status404"
+          },
+          "405": {
+            "$ref": "#/components/responses/Status405"
+          },
+          "409": {
+            "$ref": "#/components/responses/Status409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Status413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Status415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Status429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Status503"
+          }
+        }
+      }
+    },
+    "/availability": {
+      "put": {
+        "summary": "Publish a checked aggregate",
+        "operationId": "publishAvailability",
+        "description": "Scope availability. Send one observation per request. Use the same stable eventId and complete payload for a retry. closed indicates temporary unit closure.",
+        "security": [
+          {
+            "partnerKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Snapshot"
+              },
+              "example": {
+                "externalUnitId": "DEMO-ADULT-01",
+                "eventId": "demo-event-241",
+                "version": 241,
+                "observedAt": "2026-11-28T03:00:00Z",
+                "ready": 2,
+                "closed": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation. The request ID identifies this HTTP attempt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Status400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Status401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Status403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Status404"
+          },
+          "405": {
+            "$ref": "#/components/responses/Status405"
+          },
+          "409": {
+            "$ref": "#/components/responses/Status409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Status413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Status415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Status429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Status503"
+          }
+        }
+      }
+    },
+    "/availability/confirm": {
+      "post": {
+        "summary": "Reverify the current source version",
+        "operationId": "confirmAvailability",
+        "description": "Scope availability. Requires a new eventId and observation timestamp for the current version. Only attest after a new check.",
+        "security": [
+          {
+            "partnerKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Confirmation"
+              },
+              "example": {
+                "externalUnitId": "DEMO-ADULT-01",
+                "eventId": "demo-check-242",
+                "version": 241,
+                "observedAt": "2026-11-28T03:06:00Z"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation. The request ID identifies this HTTP attempt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Status400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Status401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Status403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Status404"
+          },
+          "405": {
+            "$ref": "#/components/responses/Status405"
+          },
+          "409": {
+            "$ref": "#/components/responses/Status409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Status413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Status415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Status429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Status503"
+          }
+        }
+      }
+    },
+    "/forecasts": {
+      "put": {
+        "summary": "Create, revise, cancel or fulfill a release estimate",
+        "operationId": "upsertForecast",
+        "description": "Scope forecast. Send the complete window with a stable forecast id, an incremented forecast version, and a new eventId. Estimates remain separate from ready beds.",
+        "security": [
+          {
+            "partnerKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Forecast"
+              },
+              "example": {
+                "externalUnitId": "DEMO-ADULT-01",
+                "eventId": "demo-plan-1",
+                "version": 1,
+                "observedAt": "2026-11-28T03:00:00Z",
+                "id": "DEMO-WINDOW-07",
+                "startsAt": "2026-11-28T06:00:00Z",
+                "endsAt": "2026-11-28T09:00:00Z",
+                "estimate": 1,
+                "status": "planned"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation. The request ID identifies this HTTP attempt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Status400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Status401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Status403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Status404"
+          },
+          "405": {
+            "$ref": "#/components/responses/Status405"
+          },
+          "409": {
+            "$ref": "#/components/responses/Status409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Status413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Status415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Status429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Status503"
+          }
+        }
+      }
+    },
+    "/deliveries": {
+      "get": {
+        "summary": "Poll for outstanding reservations",
+        "operationId": "pollDeliveries",
+        "description": "Scope reservations. Process each deliveryId once; a receiving hospital can decline a pending request.",
+        "security": [
+          {
+            "partnerKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation. The request ID identifies this HTTP attempt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "deliveries": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "deliveries",
+                    "requestId"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Status400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Status401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Status403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Status404"
+          },
+          "405": {
+            "$ref": "#/components/responses/Status405"
+          },
+          "409": {
+            "$ref": "#/components/responses/Status409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Status413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Status415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Status429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Status503"
+          }
+        }
+      }
+    },
+    "/deliveries/ack": {
+      "post": {
+        "summary": "Acknowledge a reservation",
+        "operationId": "acknowledgeDelivery",
+        "description": "Scope reservations. Only accept after a linked HMS reservation has succeeded. Pass its expiry, stable reference, and the baseline sourceVersion. Retry with the identical body.",
+        "security": [
+          {
+            "partnerKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Acknowledgment"
+              },
+              "example": {
+                "deliveryId": "demo-delivery-8",
+                "status": "accepted",
+                "reference": "demo-reservation-8",
+                "expiresAt": "2026-11-28T03:12:00Z",
+                "sourceVersion": 241
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation. The request ID identifies this HTTP attempt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Status400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Status401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Status403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Status404"
+          },
+          "405": {
+            "$ref": "#/components/responses/Status405"
+          },
+          "409": {
+            "$ref": "#/components/responses/Status409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Status413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Status415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Status429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Status503"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "partnerKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Revocable unit-scoped server credential."
+      }
+    },
+    "schemas": {
+      "Snapshot": {
+        "type": "object",
+        "properties": {
+          "externalUnitId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "eventId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ready": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "closed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "externalUnitId",
+          "eventId",
+          "version",
+          "observedAt",
+          "ready"
+        ],
+        "additionalProperties": false
+      },
+      "Confirmation": {
+        "type": "object",
+        "properties": {
+          "externalUnitId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "eventId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "externalUnitId",
+          "eventId",
+          "version",
+          "observedAt"
+        ],
+        "additionalProperties": false
+      },
+      "Forecast": {
+        "type": "object",
+        "properties": {
+          "externalUnitId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "eventId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "estimate": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "planned",
+              "cancelled",
+              "fulfilled"
+            ]
+          }
+        },
+        "required": [
+          "externalUnitId",
+          "eventId",
+          "version",
+          "observedAt",
+          "id",
+          "startsAt",
+          "endsAt",
+          "estimate",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "Acknowledgment": {
+        "oneOf": [
+          {
+            "type": "object",
+            "description": "Acknowledge a completed remote release.",
+            "properties": {
+              "deliveryId": { "type": "string", "minLength": 1, "maxLength": 128 },
+              "status": { "const": "accepted" }
+            },
+            "required": ["deliveryId", "status"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "deliveryId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "status": {
+                "const": "declined"
+              }
+            },
+            "required": [
+              "deliveryId",
+              "status"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "deliveryId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "status": {
+                "const": "accepted"
+              },
+              "reference": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "expiresAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "sourceVersion": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              }
+            },
+            "required": [
+              "deliveryId",
+              "status",
+              "reference",
+              "expiresAt",
+              "sourceVersion"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "details": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "requestId",
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "Result": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "requestId"
+        ]
+      }
+    },
+    "responses": {
+      "Status400": {
+        "description": "Invalid or unknown fields, mapping, timestamps or source values.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Status401": {
+        "description": "Missing, invalid or revoked key.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Status403": {
+        "description": "Operation or unit outside key scope.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Status404": {
+        "description": "Mapping or delivery not found.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Status405": {
+        "description": "Unsupported HTTP method.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Status409": {
+        "description": "Version, event ID, authority or capacity conflict. Reconcile with the source before resubmitting.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Status413": {
+        "description": "The encoded body exceeds 8192 bytes.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Status415": {
+        "description": "Unsupported content type.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Status429": {
+        "description": "Quota reached. Wait for Retry-After seconds.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "headers": {
+          "Retry-After": {
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Wait time in seconds."
+          }
+        }
+      },
+      "Status503": {
+        "description": "Temporary database, limiter or dependency failure. Retry the identical event with backoff.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  }
+}

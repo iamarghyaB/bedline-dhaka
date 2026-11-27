@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.data/
+.local/
+.bedline/
+.next-smoke/
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+*.log
+.vercel/

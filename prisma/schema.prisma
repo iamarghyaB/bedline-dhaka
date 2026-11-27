@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+  schemas = ["care"]
+}
+
+// Versioned documents keep optional directory and vendor fields backwards compatible.
+// Generated constraint columns and expression indexes are managed in the SQL migration.
+model Hospital {
+  id String @id
+  data Json @db.JsonB
+  @@schema("care")
+}
+
+model Branch {
+  id String @id
+  data Json @db.JsonB
+  @@schema("care")
+}
+
+model ServiceUnit {
+  id String @id
+  data Json @db.JsonB
+  @@schema("care")
+}
+
+model Membership {
+  id String @id
+  data Json @db.JsonB
+  @@schema("care")
+}
+
+model AuditEntry {
+  id String @id
+  data Json @db.JsonB
+  @@schema("care")
+}
+
+model PartnerKey {
+  id String @id
+  data Json @db.JsonB
+  @@schema("care")
+}
+
+model IncomingEvent {
+  id String @id
+  data Json @db.JsonB
+  @@schema("care")
+}
+
+model Forecast {
+  id String @id
+  data Json @db.JsonB
+  @@schema("care")
+}
+
+model BedRequest {
+  id String @id
+  data Json @db.JsonB
+  @@schema("care")
+}
+
+model CapacityHold {
+  id String @id
+  data Json @db.JsonB
+  @@schema("care")
+}
+
+model Subscription {
+  id String @id
+  data Json @db.JsonB
+  @@schema("care")
+}
+
+model Verification {
+  id String @id
+  data Json @db.JsonB
+  @@schema("care")
+}
+
+model Outbox {
+  id String @id
+  data Json @db.JsonB
+  @@schema("care")
+}
+
+model Report {
+  id String @id
+  data Json @db.JsonB
+  @@schema("care")
+}
+
+model Claim {
+  id String @id
+  data Json @db.JsonB
+  @@schema("care")
+}
+
+model DirectoryImport {
+  id String @id
+  data Json @db.JsonB
+  @@schema("care")
+}
+
+model SeoEntry {
+  id String @id
+  data Json @db.JsonB
+  @@schema("care")
+}
+
+model Redirect {
+  id String @id
+  data Json @db.JsonB
+  @@schema("care")
+}
