@@ -102,8 +102,13 @@ export async function rateLimit(bucket: Bucket, identity: string) {
   const [limit, window] = quotas[bucket];
   const hash = createHash("sha256").update(identity).digest("base64url");
   const key = ["icu", process.env.VERCEL_ENV || process.env.APP_MODE || "local", bucket, hash].join(":");
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const upstashUrl = process.env.UPSTASH_REDIS_REST_URL;
+  const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+  // Vercel Marketplace provisions the REST credentials under its KV names.
+  // Select both values from the same integration.
+  const [url, token] = upstashUrl && upstashToken
+    ? [upstashUrl, upstashToken]
+    : [process.env.KV_REST_API_URL, process.env.KV_REST_API_TOKEN];
   let count: number, remainingSeconds: number;
   if (url && token) {
     try {

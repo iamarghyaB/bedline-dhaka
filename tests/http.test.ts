@@ -26,11 +26,36 @@ test("browser writes require the canonical origin and bounded allowlists",()=>{
   assert.equal(matchingSecret("present",undefined),false);
 });
 test("independent identities retain their own local fixed-window quotas", async()=>{
-  if (process.env.APP_MODE==="live" || process.env.VERCEL || process.env.UPSTASH_REDIS_REST_URL) return;
+  if (process.env.APP_MODE==="live" || process.env.VERCEL || process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL) return;
   const identity = crypto.randomUUID();
   for(let i=0;i<4;i++) await rateLimit("recipient",identity);
   await assert.rejects(rateLimit("recipient",identity),(e)=>e instanceof HttpError && e.retryAfter! > 0 && e.status===429);
   await assert.doesNotReject(rateLimit("recipient",crypto.randomUUID()));
+});
+
+test("the rate limiter uses the Vercel Marketplace Redis credential pair in production",async(t)=>{
+  const keys=["UPSTASH_REDIS_REST_URL","UPSTASH_REDIS_REST_TOKEN","KV_REST_API_URL","KV_REST_API_TOKEN","APP_MODE"] as const;
+  const previous=keys.map(key=>process.env[key]);
+  delete process.env.UPSTASH_REDIS_REST_URL;
+  process.env.UPSTASH_REDIS_REST_TOKEN="unpaired-token";
+  process.env.KV_REST_API_URL="https://marketplace-redis.invalid";
+  process.env.KV_REST_API_TOKEN="marketplace-fixture";
+  process.env.APP_MODE="live";
+  try {
+    const request=t.mock.method(globalThis,"fetch",async(url:unknown,init:RequestInit)=>{
+      assert.equal(url,"https://marketplace-redis.invalid");
+      assert.equal(new Headers(init.headers).get("authorization"),"Bearer marketplace-fixture");
+      return Response.json({result:[1,60]});
+    });
+    await rateLimit("staff","marketplace-test");
+    assert.equal(request.mock.callCount(),1);
+  } finally {
+    t.mock.restoreAll();
+    keys.forEach((key,i)=>{
+      if(previous[i]===undefined) delete process.env[key];
+      else process.env[key]=previous[i];
+    });
+  }
 });
 test("OpenAPI declares every partner operation and its bearer security",async()=>{
   const { readFile }=await import("node:fs/promises");
