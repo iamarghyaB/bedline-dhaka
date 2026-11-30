@@ -21,11 +21,17 @@ export function Access({ demo, setup, authError, onAccess }: Props) {
     setError("");
     try {
       let result = await api<AuthResult>(path, body);
-      if (result.mfaRequired || mode === "setup") {
+      if (result.mfaRequired) {
         if (!result.factorId || result.enroll) result = await api<AuthResult>("/api/auth/mfa/enroll", {});
         setFactor(result);
         setMode("mfa");
       } else {
+        if (setup || authError) {
+          const url = new URL(window.location.href);
+          url.searchParams.delete("setup");
+          url.searchParams.delete("authError");
+          window.history.replaceState(null, "", url);
+        }
         await onAccess();
       }
     } catch (e) { setError(e instanceof Error ? e.message : t("Sign-in failed.", "প্রবেশ করা যায়নি।")); }

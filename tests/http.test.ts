@@ -1,6 +1,22 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { allowed, bearer, emailAddress, endpoint, HttpError, jsonInput, matchingSecret, rateLimit, requireOrigin } from "../src/server/http";
+import { staffMfaRequired } from "../src/server/auth";
+
+test("only an explicit staff MFA opt-out disables Authenticator checks", (t)=>{
+  const key="STAFF_MFA_REQUIRED";
+  const original=process.env[key];
+  t.after(()=>{
+    if(original===undefined) delete process.env[key];
+    else process.env[key]=original;
+  });
+  delete process.env[key];
+  assert.equal(staffMfaRequired(),true);
+  process.env[key]="true";
+  assert.equal(staffMfaRequired(),true);
+  process.env[key]="false";
+  assert.equal(staffMfaRequired(),false);
+});
 
 test("the request parser bounds streamed input even without content-length",async()=>{
   const input = new Request("http://localhost/api",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({value:"a".repeat(100)})});

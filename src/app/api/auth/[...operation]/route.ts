@@ -1,10 +1,23 @@
-import { signIn, signOut, startDemoSession, supabaseClient } from "@/server/auth";
+import { signIn, signOut, staffMfaRequired, startDemoSession, supabaseClient } from "@/server/auth";
 import { allowed, clientIdentity, emailAddress, endpoint, HttpError, invalid, isLocalDemo, jsonInput, rateLimit, requireOrigin, sensitiveHeaders, str } from "@/server/http";
 import type { Role } from "@/server/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 type Context = { params: Promise<{ operation: string[] }> };
+
+async function staffSignInResult() {
+  if (!staffMfaRequired()) return { ok:true };
+  // Sign-in and password setup may refresh the route's session cookies.
+  const { auth } = await supabaseClient();
+  const { data: assurance, error } = await auth.mfa.getAuthenticatorAssuranceLevel();
+  if (error || !assurance) throw new HttpError(401,"AUTH_FAILED","Sign in again.");
+  if (assurance.currentLevel === "aal2") return { ok:true };
+  const { data: factors, error: factorError } = await auth.mfa.listFactors();
+  if (factorError) throw new HttpError(503,"AUTH_UNAVAILABLE","Unable to read account factors.");
+  const factor = factors.totp.find((f) => f.status === "verified");
+  return { ok:true, mfaRequired:true, ...(factor ? {factorId:factor.id} : {enroll:true}) };
+}
 
 export function POST(request: Request, context: Context) {
   return endpoint(request, async () => {
@@ -32,15 +45,7 @@ export function POST(request: Request, context: Context) {
       if (typeof data.password !== "string" || !data.password || data.password.length > 256) invalid("Invalid password.");
       await rateLimit("account",email);
       await signIn(email,data.password);
-      // Route cookies written by signIn belong to the current request.
-      const session = await supabaseClient();
-      const { data: assurance,error } = await session.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (error || !assurance) throw new HttpError(401,"AUTH_FAILED","Sign in again.");
-      if (assurance.currentLevel === "aal2") return { ok:true };
-      const { data: factors,error: factorError } = await session.auth.mfa.listFactors();
-      if (factorError) throw new HttpError(503,"AUTH_UNAVAILABLE","Unable to read account factors.");
-      const factor = factors.totp.find((f) => f.status === "verified");
-      return { ok:true,mfaRequired:true,...(factor ? {factorId:factor.id} : {enroll:true}) };
+      return staffSignInResult();
     }
     if (op === "recover") {
       allowed(data,["email"]);
@@ -57,7 +62,7 @@ export function POST(request: Request, context: Context) {
       if (typeof data.password !== "string" || data.password.length < 12 || data.password.length > 256) invalid("Use a password of 12 to 256 characters.");
       const { error } = await supabase.auth.updateUser({password:data.password});
       if (error) throw new HttpError(400,"PASSWORD_REJECTED","Password update was rejected.");
-      return { ok:true };
+      return staffSignInResult();
     }
     if (op === "mfa/enroll") {
       allowed(data,[]);

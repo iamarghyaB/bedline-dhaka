@@ -6,6 +6,11 @@ import { DomainError, type Role } from "./types";
 
 const local = globalThis as typeof globalThis & { careDemoSecret?: Buffer };
 const cookieName = "care_demo_session";
+
+export function staffMfaRequired() {
+  return process.env.STAFF_MFA_REQUIRED !== "false";
+}
+
 function sign(value: string) {
   return createHmac("sha256", (local.careDemoSecret ??= randomBytes(32)))
     .update(value)
@@ -86,6 +91,7 @@ export async function userId(): Promise<string> {
       "SIGN_IN_REQUIRED",
       "Sign in to the staff portal.",
     );
+  if (!staffMfaRequired()) return data.user.id;
   const member = (await readStore(["memberships"])).memberships.find(
     (m) => m.userId === data.user.id && m.active,
   );
