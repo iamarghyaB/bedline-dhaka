@@ -1,3 +1,5 @@
-export function Brand({small = false}: {small?: boolean}) {
-  return <span className={'brand'+(small?' small':'')}><span aria-hidden="true" className="brand-symbol"><i/><i/><i/><b/></span><span>Bedline<span className="brand-period">.</span></span></span>;
+import { APP_NAME } from '@/lib/brand';
+
+export function Brand() {
+  return <span className="brand"><span aria-hidden="true" className="brand-symbol"><i/><i/><i/><b/></span><span>{APP_NAME}</span></span>;
 }

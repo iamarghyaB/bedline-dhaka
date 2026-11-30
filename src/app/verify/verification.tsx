@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Brand } from "@/components/Brand";
 
 export default function Verification({token,mode}:{token:string;mode:"verify"|"unsubscribe"|"cancel"}) {
   const [busy,setBusy] = useState(false), [done,setDone] = useState(false), [message,setMessage] = useState("");
@@ -21,8 +22,10 @@ export default function Verification({token,mode}:{token:string;mode:"verify"|"u
   }
   return <main style={{minHeight:"100svh",display:"grid",placeItems:"center",background:"#edeee8",color:"#20231e",padding:20}} lang={bn?"bn":"en"}>
     <section style={{background:"#fff",padding:"clamp(24px,5vw,52px)",borderRadius:28,maxWidth:520,width:"100%"}}>
-      <button type="button" onClick={()=>setBn(!bn)} style={{float:"right",background:"transparent",border:"1px solid #c5c8bf",borderRadius:30,padding:"6px 14px"}}>{bn?"English":"বাংলা"}</button>
-      <p style={{fontSize:13,letterSpacing:1}}>BEDLINE DHAKA</p>
+      <header style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,flexWrap:"wrap"}}>
+        <Brand/>
+        <button type="button" onClick={()=>setBn(!bn)} style={{background:"transparent",border:"1px solid #c5c8bf",borderRadius:30,padding:"6px 14px"}}>{bn?"English":"বাংলা"}</button>
+      </header>
       <h1 style={{fontSize:34,letterSpacing:"-.04em",margin:"34px 0 12px"}}>{title}</h1>
       {message && <p role="status">{message}</p>}
       {!done && (token ? <button disabled={busy} onClick={submit} style={{background:"#242823",color:"#fff",border:0,borderRadius:32,padding:"12px 22px",cursor:"pointer",margin:"12px 0"}}>{busy?"…":title}</button> : <p>{bn?"সম্পূর্ণ লিংকটি খুলুন।":"Open the complete link from your email."}</p>)}

@@ -1,14 +1,12 @@
-.pt-shell { --p-ink:#22231e; --p-muted:#686b60; --p-line:#dedfd6; --p-paper:#f6f6ef; --p-purple:#ded7fa; background:var(--p-paper); color:var(--p-ink); max-width:1480px; min-height:calc(100svh - 32px); margin:16px auto; border:1px solid var(--p-line); border-radius:22px; font-family:var(--font-sans),Arial,sans-serif; font-size:14px; line-height:1.45; overflow:hidden; }
+.pt-shell { --p-ink:#22231e; --p-muted:#686b60; --p-line:#dedfd6; --p-paper:#f6f6ef; --p-purple:#ded7fa; background:var(--p-paper); color:var(--p-ink); min-height:100svh; font-size:14px; line-height:1.45; }
 .pt-shell * {box-sizing:border-box}
 .pt-shell button,.pt-shell input,.pt-shell select,.pt-shell textarea {font:inherit; color:inherit}
 .pt-shell button {cursor:pointer}
 .pt-shell button:disabled {cursor:not-allowed;opacity:.55}
 .pt-shell :focus-visible {outline:3px solid #7762ad;outline-offset:3px}
 .pt-shell h1,.pt-shell h2,.pt-shell h3,.pt-shell p {margin:0}
-.pt-top,.pt-controls,.pt-brand,.pt-link,.pt-round,.pt-primary,.pt-small,.pt-tag,.pt-status-line,.pt-unit-select,.pt-zone,.pt-demo,.pt-flash,.pt-loading {display:flex;align-items:center}
+.pt-top,.pt-controls,.pt-link,.pt-round,.pt-primary,.pt-small,.pt-tag,.pt-status-line,.pt-unit-select,.pt-zone,.pt-demo,.pt-flash,.pt-loading {display:flex;align-items:center}
 .pt-top {justify-content:space-between;gap:14px;border-bottom:1px solid var(--p-line);padding:18px clamp(16px,3vw,45px);background:#fafaf5}
-.pt-brand {gap:9px;font-size:24px;letter-spacing:-1.25px;font-weight:730;line-height:1}
-.pt-brand-icon {display:grid;place-items:center;background:#d9d0fb;border:1.5px solid var(--p-ink);height:34px;width:34px;border-radius:10px}
 .pt-controls {gap:8px;flex-wrap:wrap}
 .pt-link,.pt-round,.pt-small,.pt-primary {justify-content:center;gap:7px;min-height:36px;padding:8px 14px;border-radius:999px;font-weight:600;text-decoration:none;font-size:13px;line-height:1.2}
 .pt-link,.pt-round,.pt-small {border:1px solid var(--p-line);background:#fff;color:var(--p-ink)}
@@ -35,7 +33,7 @@
 .pt-auth-icon {background:var(--p-purple);margin-bottom:15px}
 .pt-roles strong,.pt-row strong,.pt-details summary {font-size:14px;font-weight:650}
 .pt-roles small,.pt-row small,.pt-review small {display:block;color:var(--p-muted);font-size:12px;line-height:1.45;margin-top:3px}
-.pt-main {display:grid;grid-template-columns:215px minmax(0,1fr);min-height:calc(100svh - 112px)}
+.pt-main {display:grid;grid-template-columns:215px minmax(0,1fr);min-height:calc(100svh - 73px)}
 .pt-nav {padding:30px 15px;border-right:1px solid var(--p-line);background:#f1f2e9}
 .pt-nav-label {padding:0 12px 12px}
 .pt-nav nav {display:grid;gap:5px}
@@ -85,13 +83,12 @@
 .pt-qr {display:block}
 .pt-sr {position:absolute;width:1px;height:1px;clip:rect(0,0,0,0);overflow:hidden;white-space:nowrap}
 @media(max-width:850px) {
-  .pt-shell {border:0;border-radius:0;margin:0;min-height:100svh}
   .pt-main {display:block}.pt-nav {padding:9px 14px 8px;border:0;border-bottom:1px solid var(--p-line)}
-  .pt-nav nav {display:flex;overflow-x:auto}.pt-nav nav button {flex:0 0 auto;white-space:nowrap;min-height:35px}.pt-nav-label {display:none}
+  .pt-nav nav {display:flex;overflow-x:auto}.pt-nav nav button {flex:0 0 auto;white-space:nowrap;min-height:44px}.pt-nav-label {display:none}
   .pt-demo {margin:6px 10px 2px}.pt-content {padding:22px 16px}
 }
 @media(max-width:650px) {
-  .pt-top {padding:12px}.pt-brand {font-size:21px}.pt-top .pt-controls {gap:5px}.pt-link,.pt-round {font-size:12px;padding:7px 9px}
+  .pt-top {padding:12px;gap:8px;flex-wrap:wrap}.pt-top .pt-controls {gap:5px;margin-left:auto}.pt-link,.pt-round {font-size:12px;min-height:44px;padding:7px 9px}
   .pt-access {grid-template-columns:1fr;gap:24px;padding:35px 18px}.pt-graphic {width:62px;height:62px;border-radius:18px;margin-bottom:19px}.pt-graphic svg {width:32px;height:32px}
   .pt-access-intro>p:last-child {font-size:14px}
   .pt-metrics {grid-template-columns:1fr 1fr;gap:8px}.pt-metric {border-radius:15px;gap:6px}.pt-metric.plain {grid-column:1/-1;display:flex;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}.pt-metric strong.pt-mode {font-size:15px}

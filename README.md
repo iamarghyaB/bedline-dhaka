@@ -1,6 +1,6 @@
-# Bedline Dhaka
+# ICU Bed Tracker
 
-Bedline is a bilingual hospital directory and ICU availability board with a hospital operations portal. The local workspace uses fictional facilities and simulated capacity. Real admission status and desk contacts require approval from participating hospitals.
+ICU Bed Tracker is a bilingual hospital directory and ICU availability board with a hospital operations portal. The local workspace uses fictional facilities and simulated capacity. Real admission status and desk contacts require approval from participating hospitals.
 
 ## Run locally
 

@@ -3,6 +3,7 @@
 import { useCallback, useContext, useEffect, useState } from "react";
 import { Activity, ArrowLeftRight, BedDouble, Building2, CalendarClock, CheckCircle2, CircleAlert, ClipboardList, FileSearch, FolderInput, Globe, KeyRound, Languages, LogOut, PanelsTopLeft, RefreshCw, UsersRound, type LucideIcon } from "lucide-react";
 import { Access } from "./Access";
+import { Brand } from "@/components/Brand";
 import { DirectoryFields, Sources, Team } from "./Administration";
 import { ClaimForm, Imports, Review, Seo } from "./Review";
 import { Outlook, Referrals, UnitDesk } from "./UnitDesk";
@@ -78,7 +79,7 @@ function Shell({demo,setup,authError,changeLanguage}:Props & {changeLanguage:()=
   const sections=workspace && unit ? {workspace,unit,command,busy} : null;
   const unitTabs:Tab[]=["desk","requests","outlook","sources","directory","team","seo"];
   return <main className="pt-shell" lang={locale}>
-    <header className="pt-top"><div className="pt-brand"><span className="pt-brand-icon"><BedDouble size={22} strokeWidth={2.1}/></span>Bedline</div>
+    <header className="pt-top"><Brand/>
       <div className="pt-controls"><PublicBoardLink/><button className="pt-round" onClick={changeLanguage} aria-label={t("Switch to Bangla","Switch to English")}><Languages size={17}/><span>{locale==="en"?"বাংলা":"EN"}</span></button>
         {(stage==="ready" || stage==="claim" || stage==="unavailable") && <button className="pt-round" disabled={busy} onClick={()=>void logout()} title={t("Sign out","সাইন আউট")} aria-label={t("Sign out","সাইন আউট")}><LogOut size={17}/></button>}</div>
     </header>

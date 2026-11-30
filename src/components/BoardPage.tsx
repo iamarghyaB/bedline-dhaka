@@ -19,7 +19,7 @@ export async function BoardPage({lang,query}:{lang:Lang;query:BoardQuery}) {
   const demo=isDemo();
   const [stable,{units:live,time}]=await Promise.all([directory(),liveSnapshot()]);
   const selected:View=query.view==='directory'||query.view==='saved'||query.view==='forecasts'?query.view:'board';
-  return <div className="app-shell"><Board
+  return <Board
     initialUnits={(live??stable.units).map(u=>localizedUnit(u,lang,stable.seo))}
     initialFailure={live===null}
     initialTime={time}
@@ -29,5 +29,5 @@ export async function BoardPage({lang,query}:{lang:Lang;query:BoardQuery}) {
     demo={demo}
     requestsEnabled={demo?process.env.BED_REQUESTS_ENABLED!=='false':process.env.BED_REQUESTS_ENABLED==='true'&&deliveryConfigured()}
     alertsEnabled={demo?process.env.ALERTS_ENABLED!=='false':process.env.ALERTS_ENABLED==='true'&&deliveryConfigured()}
-    lang={lang}/></div>;
+    lang={lang}/>;
 }

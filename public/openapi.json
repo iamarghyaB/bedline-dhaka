@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Bedline Dhaka hospital partner API",
+    "title": "ICU Bed Tracker hospital partner API",
     "version": "1.0.0",
     "description": "Hospital-authorized, unit-scoped aggregate updates. Synthetic examples. This contract does not accept patient records, identifiers, or attachments."
   },

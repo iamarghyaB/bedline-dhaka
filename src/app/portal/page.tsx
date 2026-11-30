@@ -5,7 +5,7 @@ import "./portal.css";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Hospital workspace | Bedline",
+  title: "Hospital workspace",
   robots: { index: false, follow: false, nocache: true },
 };
 

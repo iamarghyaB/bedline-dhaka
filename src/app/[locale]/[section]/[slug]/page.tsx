@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight, Globe2, MapPin, Phone, Stethoscope } from 'lucide-react';
 import { Brand } from '@/components/Brand';
+import { APP_NAME } from '@/lib/brand';
 import { DocumentLanguage } from '@/components/DocumentLanguage';
 import { localeArea, localeName, num, slugify, type Lang } from '@/lib/board';
 import { lookup, sections, siteURL, type DirectorySection } from '@/server/directory';
@@ -20,7 +21,7 @@ async function load({params}:Props){
   const u=data.units[0];
   const t=(en:string,bn:string)=>locale==='bn'?bn:en;
   const title=data.custom?.title??(section==='hospital'?localeName(u,locale):section==='area'?localeArea(u,locale):section==='service'?u.type+' · '+t('Dhaka','ঢাকা'):t('Dhaka hospital directory','ঢাকার হাসপাতাল ডিরেক্টরি'));
-  const description=data.custom?.description??t('Hospital services, admissions contacts and referral information from the Bedline Dhaka directory.','Bedline ঢাকা ডিরেক্টরিতে হাসপাতালের সেবা, ভর্তি ডেস্ক ও রেফারেলের তথ্য।');
+  const description=data.custom?.description??t('Hospital services, admissions contacts and referral information in Dhaka.','ঢাকায় হাসপাতালের সেবা, ভর্তি ডেস্ক ও রেফারেলের তথ্য।');
   const route='/'+locale+'/'+section+'/'+slug;
   const alternate='/'+(locale==='en'?'bn':'en')+'/'+section+'/'+(data.altSlug??slug);
   const index=!isDemo()&&data.units.length>0&&(section!=='hospital'||data.custom?.indexable===true);
@@ -38,7 +39,7 @@ export default async function Profile(props:Props){
   const link=(lang:Lang,part:string,id:string)=>'/'+lang+'/'+part+'/'+encodeURIComponent(id);
   const absolute=(relative:string)=>new URL(relative,siteURL()).href;
   const jsonLd=index?{'@context':'https://schema.org','@graph':[
-    {'@type':'Organization',name:'Bedline',url:absolute('/'+locale+'/city/dhaka')},
+    {'@type':'Organization',name:APP_NAME,url:absolute('/'+locale+'/city/dhaka')},
     {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:t('Dhaka directory','ঢাকা ডিরেক্টরি'),item:absolute('/'+locale+'/city/dhaka')},...(section!=='city'?[{'@type':'ListItem',position:2,name:title,item:absolute(route)}]:[])]},
     ...(section==='hospital'?[{'@type':'Hospital',name:localeName(u,locale),url:absolute(route),telephone:u.phone||undefined,address:{'@type':'PostalAddress',addressLocality:'Dhaka',addressCountry:'BD'}}]:[]),
   ]}:null;
