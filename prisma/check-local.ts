@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
 import { blankUnit } from "../src/server/seed";
-import { listUnits, publicCommand, staffCommand } from "../src/server/core";
+import { listUnits, portal, publicCommand, staffCommand } from "../src/server/core";
 import { transact } from "../src/server/store";
 import type { Data } from "../src/server/types";
 
@@ -20,6 +20,12 @@ async function check() {
   });
   const db = new PrismaClient();
   try {
+    const workspace = await portal(id);
+    assert.equal(workspace.member.role, "unit_staff");
+    assert.deepEqual(workspace.units.map(unit => unit.id), [id]);
+    assert.deepEqual(workspace.keys, []);
+    assert.deepEqual((await listUnits(undefined, { limit: 1 })).map(unit => unit.id), [id]);
+    assert.deepEqual(await listUnits(undefined, { limit: 1, after: id }), []);
     const parallel = await Promise.allSettled([1,2].map(ready => staffCommand(id,"manual",{unitId:id,ready,expectedVersion:0})));
     assert.equal(parallel.filter(r=>r.status==="fulfilled").length,1);
     assert.equal(parallel.filter(r=>r.status==="rejected" && r.reason.code==="VERSION_CONFLICT").length,1);
@@ -39,7 +45,7 @@ async function check() {
     assert.equal(holds.filter(r=>r.status==="fulfilled").length,1);
     assert.equal((await listUnits([id]))[0].ready,0);
     await assert.rejects(db.$executeRaw`UPDATE care."ServiceUnit" SET data=jsonb_set(data,'{operational}','-1'::jsonb) WHERE id=${id}`);
-    console.log("PostgreSQL check passed: constraints, audit-backed writes, conflicting edits, verified requests and a single winning hold.");
+    console.log("PostgreSQL check passed: scoped workspace reads, directory pagination, conflicting edits, verified requests and a single winning hold.");
   } finally {await db.$disconnect();}
 }
 check().catch(error=>{console.error(error.message);process.exitCode=1;});

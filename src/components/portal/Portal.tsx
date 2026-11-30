@@ -30,6 +30,7 @@ function Shell({demo,setup,authError,changeLanguage}:Props & {changeLanguage:()=
   const refresh=useCallback(async()=>{
     try {
       const snapshot=await api<Workspace>("/api/portal");
+      setNotice(null);
       setWorkspace(snapshot);setStage("ready");setUnitId(id=>snapshot.units.some(u=>u.id===id)?id:(snapshot.units[0]?.id ?? ""));
     } catch(e) {
       if(e instanceof ApiError && e.status===401) {setWorkspace(null);setStage("signedout");return;}

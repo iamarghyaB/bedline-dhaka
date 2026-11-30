@@ -104,37 +104,30 @@ async function lockedFile<T>(
   }
 }
 type Page = { after?: string; limit: number };
-async function load(
-  db: Db,
-  collections: Collection[],
-  ids?: string[],
-  publicOnly = false,
-  page?: Page,
-): Promise<State> {
+function tableFor(collection: Collection) {
+  return Prisma.raw('care."' + tables[collection] + '"');
+}
+
+async function load(db: Db, collections: Collection[], ids?: string[]): Promise<State> {
   const state = emptyState();
-  for (const key of collections) {
-    const table = Prisma.raw('care."' + tables[key] + '"');
+  if (!collections.length) return state;
+
+  // The reads are independent. Return them in one database round trip even
+  // when the serverless connection pool has only one connection.
+  const selections = collections.map((key) => {
     let condition = Prisma.empty;
-    if (key === "units" && publicOnly) {
-      condition = Prisma.sql`WHERE data->>'approved'='true' AND data->>'demo'='false' ${ids ? Prisma.sql`AND id IN (${Prisma.join(ids)})` : Prisma.empty} ${page?.after ? Prisma.sql`AND id > ${page.after}` : Prisma.empty} ORDER BY id LIMIT ${page?.limit ?? 200}`;
-    } else if (
-      ids &&
-      ["forecasts", "holds", "events", "requests", "units", "keys"].includes(
-        key,
-      )
-    ) {
+    if (ids && ["forecasts", "holds", "events", "requests", "units", "keys"].includes(key)) {
       const identity =
         key === "units" ? Prisma.raw("id") : Prisma.raw("unit_id");
       condition = Prisma.sql`WHERE ${identity} IN (${Prisma.join(ids)})`;
     }
-    const rows = await db.$queryRaw<{ data: Row }[]>(
-      Prisma.sql`SELECT data FROM ${table} ${condition}`,
-    );
-    (state[key] as Row[]).push(...rows.map((row) => row.data));
-    if (key === "units" && publicOnly) {
-      ids = rows.map((row) => row.data.id);
-      if (!ids.length) break;
-    }
+    return Prisma.sql`SELECT ${key}::text AS collection, data FROM ${tableFor(key)} ${condition}`;
+  });
+  const rows = await db.$queryRaw<{ collection: Collection; data: Row }[]>(
+    Prisma.join(selections, " UNION ALL "),
+  );
+  for (const { collection, data } of rows) {
+    (state[collection] as Row[]).push(data);
   }
   return state;
 }
@@ -148,7 +141,20 @@ export async function publicStore(ids?: string[], page?: Page): Promise<State> {
   if (ids && !ids.length) return emptyState();
   if (isDemo()) return readStore();
   return client().$transaction(
-    (db) => load(db, ["units", "holds", "forecasts"], ids, true, page),
+    async (db) => {
+      const rows = await db.$queryRaw<{ data: State["units"][number] }[]>`
+        SELECT data FROM ${tableFor("units")}
+        WHERE data->>'approved'='true' AND data->>'demo'='false'
+          ${ids ? Prisma.sql`AND id IN (${Prisma.join(ids)})` : Prisma.empty}
+          ${page?.after ? Prisma.sql`AND id > ${page.after}` : Prisma.empty}
+        ORDER BY id LIMIT ${page?.limit ?? 200}
+      `;
+      const units = rows.map(({ data }) => data);
+      if (!units.length) return emptyState();
+      const state = await load(db, ["holds", "forecasts"], units.map((unit) => unit.id));
+      state.units = units;
+      return state;
+    },
     { isolationLevel: "RepeatableRead" },
   );
 }
@@ -159,7 +165,7 @@ async function save(
   collections: Collection[],
 ) {
   for (const key of collections) {
-    const table = Prisma.raw('care."' + tables[key] + '"');
+    const table = tableFor(key);
     const previous = new Map<string, string>(
       (before[key] as Row[]).map((row) => [row.id, JSON.stringify(row)]),
     );
